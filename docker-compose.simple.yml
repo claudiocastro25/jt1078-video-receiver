@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  jimi-video-receiver:
+    build: .
+    container_name: jimi-video-receiver
+    restart: unless-stopped
+    ports:
+      - "21122:21122"   # JT/T 1078 TCP port
+      - "1935:1935"     # RTMP port (optional)
+    environment:
+      - NODE_ENV=production
+      - TCP_PORT=21122
+      - TCP_HOST=0.0.0.0
+      - MAX_CONNECTIONS=1000
+      - VIDEO_STORAGE_PATH=/var/lib/jimi-video/recordings
+      - VIDEO_RETENTION_DAYS=30
+      - MAX_STORAGE_GB=500
+      - RTMP_ENABLED=false
+      - LOG_LEVEL=info
+      - LOG_DIR=/var/log/jimi-video-receiver
+      - REQUIRE_DEVICE_AUTH=true
+    volumes:
+      - jimi-video-recordings:/var/lib/jimi-video/recordings
+      - jimi-video-logs:/var/log/jimi-video-receiver
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  jimi-video-recordings:
+    driver: local
+  jimi-video-logs:
+    driver: local

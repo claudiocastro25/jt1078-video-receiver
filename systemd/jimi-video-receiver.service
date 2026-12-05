@@ -1,0 +1,35 @@
+[Unit]
+Description=Jimi Video Receiver - TCP Server for Jimi IoT Devices
+Documentation=https://github.com/claudiocastro25/jt1078-video-receiver
+After=network.target
+
+[Service]
+Type=simple
+User=jimi
+Group=jimi
+WorkingDirectory=/opt/jimi-video-receiver
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=10
+
+# Environment
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/jimi-video-receiver/config.env
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=jimi-video-receiver
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/jimi-video /var/log/jimi-video-receiver
+
+# Limits
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

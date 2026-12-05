@@ -1,0 +1,48 @@
+{
+  "name": "jt1078-video-receiver",
+  "version": "1.0.0",
+  "description": "TCP server for JT/T 1078 dashcam video streaming (Jimi JC450, JC371, JC181 and other JT/T 808/1078 devices)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint src/**/*.js",
+    "lint:fix": "eslint src/**/*.js --fix"
+  },
+  "keywords": [
+    "jimi",
+    "jt1078",
+    "jt808",
+    "video-streaming",
+    "dashcam",
+    "fleet-management",
+    "tcp-server",
+    "jtt1078",
+    "telematics",
+    "video-telematics",
+    "mdvr"
+  ],
+  "author": "Claudio Castro (https://github.com/claudiocastro25)",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.3.1",
+    "winston": "^3.11.0",
+    "winston-daily-rotate-file": "^4.7.1",
+    "pg": "^8.11.3",
+    "redis": "^4.6.11"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2",
+    "eslint": "^8.55.0",
+    "jest": "^29.7.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/claudiocastro25/jt1078-video-receiver.git"
+  }
+}

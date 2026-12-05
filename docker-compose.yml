@@ -1,0 +1,89 @@
+version: '3.8'
+
+services:
+  jimi-video-receiver:
+    build: .
+    container_name: jimi-video-receiver
+    restart: unless-stopped
+    ports:
+      - "21122:21122"   # JT/T 1078 TCP port
+      - "1935:1935"     # RTMP port (optional)
+    healthcheck:
+      interval: 2m        # Check every 2 minutes instead of 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    environment:
+      - NODE_ENV=production
+      - TCP_PORT=21122
+      - TCP_HOST=0.0.0.0
+      - MAX_CONNECTIONS=1000
+      - VIDEO_STORAGE_PATH=/var/lib/jimi-video/recordings
+      - VIDEO_RETENTION_DAYS=30
+      - MAX_STORAGE_GB=500
+      - RTMP_ENABLED=false
+      - RTMP_PORT=1935
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=private_assistant
+      - DB_USER=postgres
+      - DB_PASSWORD=password
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - LOG_LEVEL=info
+      - LOG_DIR=/var/log/jimi-video-receiver
+      - REQUIRE_DEVICE_AUTH=true
+    volumes:
+      - jimi-video-recordings:/var/lib/jimi-video/recordings
+      - jimi-video-logs:/var/log/jimi-video-receiver
+    networks:
+      - jimi-network
+    depends_on:
+      - postgres
+      - redis
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: jimi-postgres
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=private_assistant
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    volumes:
+      - jimi-postgres-data:/var/lib/postgresql/data
+    networks:
+      - jimi-network
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    container_name: jimi-redis
+    restart: unless-stopped
+    volumes:
+      - jimi-redis-data:/data
+    networks:
+      - jimi-network
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+
+volumes:
+  jimi-video-recordings:
+    driver: local
+  jimi-video-logs:
+    driver: local
+  jimi-postgres-data:
+    driver: local
+  jimi-redis-data:
+    driver: local
+
+networks:
+  jimi-network:
+    driver: bridge
